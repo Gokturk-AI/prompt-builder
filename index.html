@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Göktürk AI Cinematic Prompt Builder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ed;color:#182e30;font:15px/1.5 system-ui,sans-serif}header,main,footer{width:min(1160px,93%);margin:auto}header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{height:76px;border-bottom:1px solid #d5d9d1}strong{display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:-.6px}strong svg{background:#123b39;border-radius:10px;padding:7px}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d1d8d2;border-radius:9px;padding:10px 12px;background:white;min-width:0}button{cursor:pointer;font-size:14px;font-weight:600}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e89552}h1{font:normal clamp(32px,4vw,52px)/1.1 Georgia;letter-spacing:-1.5px;margin:0}nav{margin:32px 0 24px}main{display:grid;grid-template-columns:1.08fr 1fr;gap:24px;align-items:start}nav{grid-column:1/-1;margin-bottom:0}article,aside{border-radius:18px;overflow:hidden;box-shadow:0 4px 22px #182e3009;min-width:0}article{background:#fff;border:1px solid #dce0d9;padding:24px}section{display:grid;grid-template-columns:1fr 1fr;gap:15px}label{font-size:13px;font-weight:650;display:block;min-width:0}input,textarea,select{display:block;width:100%;font-size:15px;font-weight:400;margin-top:6px;background:#fbfcfa}textarea{resize:vertical;min-height:72px}.wide{grid-column:1/-1}.hint{background:#edf4ee;padding:12px 15px;border-radius:9px;color:#305952;font-size:13px}summary{cursor:pointer;font-weight:650;padding:17px 0}details{border-top:1px solid #e3e6df;margin-top:17px}details+details{margin-top:6px}input[type=checkbox]{width:18px;display:inline;accent-color:#175b51;vertical-align:middle;margin-right:8px}aside{position:sticky;top:14px;background:#102e30;color:#faf4e7}#art{width:100%;display:block}aside .row{padding:15px 21px}aside button{background:#204347;border-color:#416162}#copy{background:#ffb473;color:#232e29;flex:1;border:0}pre{margin:0 21px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 monospace;color:#deebe4;max-height:44vh;overflow:auto;padding:15px 0;border-block:1px solid #365453}small,footer{font-size:13px;color:#57706b}aside small{color:#accdc4}footer{padding:24px 0}#status{color:#ffbe85;margin:0 21px 12px;font-size:14px}#status:empty{display:none}.warn{background:#ffead8;color:#843807}#lang{background:transparent}a{color:inherit} @media(max-width:780px){main{display:flex;flex-direction:column;gap:16px}article,aside{width:100%;position:static}article{padding:16px}nav{margin-top:10px}section{gap:10px}pre{max-height:none}aside .row{padding:13px}header{height:64px}input,select,textarea{font-size:16px}}
+</style>
+<header><strong><svg width="38" height="38" viewBox="0 0 30 30"><circle cx="15" cy="7" r="5" fill="#ffb473"/><path d="M1 24L10 12L19 24M12 24L21 12L29 24" fill="none" stroke="white" stroke-width="2.7"/></svg>Göktürk AI</strong><button id="lang">TR</button></header>
+<main><nav><h1>Cinematic Prompt Builder</h1><div><button id="demo"></button> <button id="clear"></button></div></nav>
+<article><section id="base"></section><div id="groups"></div></article>
+<aside><svg id="art" viewBox="0 0 600 154" aria-hidden="true">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#658d88"/><stop offset=".8" stop-color="#ffce94"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0H600V154H0Z"/><circle cx="414" cy="76" r="55" fill="#ffe4ac"/>
+<path fill="#ba7956" d="M0 46L82 73 151 44 168 48 202 31 253 69 271 62 340 97 377 79 425 96 520 48 600 80V154H0Z"/>
+<path fill="#655951" d="M0 81L120 51 138 58 168 52 258 97 287 91 394 120 522 65 546 68 600 39V154H0Z"/>
+<path fill="#275054" d="M0 33L56 58 89 54 192 96 220 94 358 135 482 105 555 67 600 66V154H0Z"/>
+<path fill="#102e30" d="M0 74L137 116 246 127 332 144 437 125 507 94 530 95 600 71V154H0Z"/>
+<path d="M180 27q7 -2 12 4q4 -7 13 -7M223 21q5 -2 8 2q4 -5 9 -4M213 42q4 -1 8 3q3 -5 8 -5" stroke="#203a38" fill="none" stroke-width="2"/></svg>
+<div class="row"><b id="live"></b><small id="count"></small></div><pre tabindex="0" id="result"></pre>
+<div class="row"><button id="copy"></button><button id="txt">↓ TXT</button><button id="json">↓ JSON</button></div><button id="bundle" style="margin:0 5% 16px;width:90%"></button><div role="status" id="status"></div></aside></main>
+<footer><span id="local"></span><a href="#art" id="jump"></a></footer>
+<script>
+const $=id=>document.getElementById(id), T=s=>s.split('|')[en?1:0]||s.split('|')[0];
+let en=true;
+const labels={model:'Video modeli|Video model',ratio:'Kadraj|Aspect ratio',time:'Süre (sn)|Duration (s)',rest:'Nefes payı (sn)|End hold (s)',action:'Sahne akışı · Her satır bir plan|Scene · One shot per line',cast:'Karakter ve kostüm|Character and costume',place:'Mekân ve ışık|Setting and lighting',props:'Aksesuar ve konum|Props and positions',ref:'Referanslar ve ilk kare|References and first frame',shot:'Plan ölçeği|Framing',move:'Kamera hareketi|Camera movement',dialog:'Diyalog ve konuşan|Dialogue and speaker',sound:'Ortam ve efektler|Ambience and effects',music:'Müzik ekle|Include music',neg:'Negatif prompt|Negative prompt'};
+const options={model:['HappyWan','Seedance 2.0 Fast','Kling 3.0','Genel|Generic','Seedance 2.0','Seedance 2.5','Seedance 2.6','Kling 4.0','Kling 4.5 Preview','Muse Video 2','Magi 2'],ratio:['16:9','9:16','1:1'],shot:['Geniş plan|Wide shot','Orta plan|Medium shot','Yakın plan|Close-up','Tepe açı|Overhead','Omuz üstü|Over the shoulder'],move:['Yavaş yaklaşma|Slow push-in','Sabit|Locked camera','Yandan takip|Side tracking','Geri çekilme|Dolly out','Çevresinde dönme|Orbit']};
+const hints=['45 sn’ye kadar. Ortak devamlılık kurallarını planlardan önce verir. Referans eklediğinde neyin korunacağını belirt.|Up to 45s. Global continuity precedes shots. Specify what each reference controls.','4–15 sn · fal. Planları zaman kodlarına böler. Referans rollerini ilk sırada belirtir.|4–15s · fal. Timed storyboard with reference roles first.','3–15 sn · fal. En fazla 6 plan önerilir. Her plana kamera ve hareket talimatı ekler.|3–15s · fal. Up to 6 recommended shots. Each shot includes camera direction.','Serbest şablon. Platformdaki süre sınırını kontrol et.|Flexible template. Check the platform duration limit.'];
+hints.push(
+'4–15 sn · Zaman çizelgesi ve görsel referanslar.|4–15s · Map visual references before a timed storyboard.',
+'4–30 sn · Özne ve eylemle başla. Planların bitişini belirt.|4–30s · Lead with subject and action. Specify each end state.',
+'4–30 sn · Referans adlarını eylemlerde kullan. Her adımı öncekiyle bağla.|4–30s · Use tagged names in actions. Connect each beat to the previous one.',
+'3–30 sn · Omni Reference için her dosyanın görevini yaz. Flash sürümü farklıdır.|3–30s · Assign each Omni reference a role. Flash limits differ.',
+'3–45 sn · İlk kareden son kareye fiziksel geçişleri yaz. Yalnızca Keyframes.|3–45s · Keyframes only. Describe physical transitions from first to last frame.',
+'4–30 sn · Işığı somut tarif et. Kısa replikleri tırnak içinde yaz.|4–30s · Specify light sources. Keep spoken lines short and quoted.',
+'4–30 sn · Kesme, kamera türü ve sesi belirt. Ekran yazısını tırnak içine al.|4–30s · Specify cuts, capture style and sound. Quote exact on-screen text.');
+const guides=["https://docs.modelstudio.console.alibabacloud.com/en/model-studio/happywan-video-generation-prompt-guide", null, null, null, "https://docs.byteplus.com/en/docs/modelark/seedance-2-0-prompt-guide", "https://docs.byteplus.com/fr/docs/modelark/seedance-2-5-prompt-guide", "https://higgsfield.ai/blog/how-to-make-videos-with-seedance-2-6", "https://kling.ai/quickstart/kling-4-model-user-guide", "https://kling.ai/feature/kling-4-5-preview", "https://higgsfield.ai/blog/muse-2-0-on-higgsfield", "https://sand.ai/resource/magi-2-prompt-guide/"];
+const primary=[4,5,6,7,8,0,9,10];
+function field(k){
+let box=document.createElement('label');box.htmlFor=k;box.append(document.createElement('span'));
+let el=document.createElement(options[k]?'select':['time','rest','music'].includes(k)?'input':'textarea');el.id=k;
+if(options[k])(k==="model"?[...primary,1,2,3]:options[k].map((_,i)=>i)).forEach(i=>el.add(new Option(options[k][i],i)));
+else if(k==='music')el.type='checkbox';
+else if(el.tagName==='INPUT'){el.type='number';el.min=k==='time'?1:0;el.value=k==='time'?10:1}
+else{box.className='wide';el.rows=k==='action'?4:2}
+box.append(el);return box}
+$('base').append(...['model','ratio','time','rest'].map(field));
+const help=document.createElement('small');help.className='wide';
+let note=document.createElement('div');note.className='wide hint';$('base').append(note,field('action'),help);
+for(let [name,...keys] of [['01   Karakter ve devamlılık|01   Character and continuity','cast','place','props','ref'],['02   Kamera|02   Camera','shot','move'],['03   Diyalog ve ses|03   Dialogue and sound','dialog','sound','music'],['04   Negatif prompt|04   Negative prompt','neg']]){
+let d=document.createElement('details');d.open=keys[0]==='cast';d.innerHTML='<summary></summary><section></section>';d.firstChild.dataset.title=name;d.lastChild.append(...keys.map(field));$('groups').append(d)}
+function translate(){
+$('bundle').textContent=T('8 modeli karşılaştır ↓ TXT|Compare 8 models ↓ TXT');
+help.textContent=T('Her satıra bir eylem yaz. İsteğe bağlı sütunlar → Eylem :: Kamera :: Ses :: Bitiş durumu|One action per line. Optional columns → Action :: Camera :: Sound :: End state');
+document.documentElement.lang=en?'en':'tr';
+for(let [id,s] of Object.entries({lang:'EN|TR',demo:'Örnek yükle|Load sample',clear:'Temizle|Clear',live:'Canlı prompt|Live prompt',copy:'Promptu kopyala|Copy prompt',jump:'Prompta git ↑|View prompt ↑',local:'Yerel çalışır · Yazdığın metinler çevrilmez.|Runs locally · Your text is preserved without translation.'}))$(id).textContent=T(s);
+for(let k in labels){$(k).previousElementSibling.textContent=T(labels[k]);options[k]?.forEach((s,i)=>$(k).querySelector('[value="'+i+'"]').text=T(s))}
+document.querySelectorAll('summary').forEach(s=>s.textContent=T(s.dataset.title));$('action').placeholder=T('Karakter ne yapıyor?|What does the character do?');render()}
+function render(profile){
+let v=Object.fromEntries(Object.keys(labels).map(k=>[k,$(k).value.trim()])), m=Number.isInteger(profile)?profile:+v.model,t=+v.time,r=+v.rest,a=v.action.split(/\n/).map(s=>s.trim()).filter(Boolean),end=t-r;
+let invalid=!v.rest||!Number.isInteger(t)||!Number.isInteger(r)||r<0||end<1;
+let warn=invalid?T('Tam saniye gir. Nefes payı süreden kısa olmalı.|Enter whole seconds. End hold must be shorter than duration.'):t<[1,4,3,1,4,4,4,3,3,4,4][m]||t>[45,15,15,Infinity,15,30,30,30,45,30,30][m]?T('Süre öneri dışında. |Outside suggested range. ')+T(hints[m]):m===2&&a.length>6?T('6 planı aşınca klibi böl.|Split clips longer than six shots.'):a.length>end?T('Plan başına bir saniyeden az süre var.|Less than one second per shot.'):'';if(!Number.isInteger(profile)){note.textContent=warn||T(hints[m]);note.classList.toggle('warn',!!warn);
+if(guides[m]){
+const link=document.createElement('a');link.href=guides[m];link.target='_blank';link.rel='noopener noreferrer';link.textContent=([6,9].includes(m)?'Higgsfield':m===10?'Sand AI':m===0?'Alibaba Cloud':m<7?'BytePlus':'Kling')+T(' rehberi ↗| guide ↗');note.append(' ',link)}
+}let line=k=>v[k]?T(labels[k])+' — '+v[k]:'',cam=['shot','move'].map(k=>T(options[k][v[k]])).join(', '),sound=[line('sound'),$('music').checked?T('Hafif fon müziği.|Subtle score.'):T('Müzik yok.|No music.')].filter(Boolean).join(' '),keep=[line('cast'),line('place'),line('props'),line('ref')].filter(Boolean);
+if(keep.length)keep.push(T('Yüzü, kostümü, nesnelerin konumunu ve bakış yönünü planlar arasında koru.|Maintain face, wardrobe, prop positions and eyelines across cuts.'));
+const join=(xs,sep='\n')=>xs.filter(Boolean).join(sep),label=(name,val)=>val?T(name)+' — '+val:'';
+const stamp=i=>+(end*i/a.length).toFixed(3);
+const beats=a.map((row,i)=>{
+ const [act,camera,fx,finish]=row.split('::').map(x=>x.trim());
+ return {act,c:camera||cam,fx,finish,range:stamp(i)+'–'+stamp(i+1)+'s',n:T('Plan |Shot ')+(i+1)}
+});
+const seq=fn=>beats.map((b,i)=>fn(b,i)).join('\n');
+const title=options.ratio[v.ratio]+' · '+t+'s',ref=line('ref'),cast=line('cast'),place=line('place'),props=line('props'),lock=keep.at(-1),setting=join([cast,place,props,lock]),voice=line('dialog')||T('Diyalog yok.|No dialogue.'),audio=join([voice,sound]),close=r&&end+'–'+t+'s — '+T('Son pozu doğal biçimde koru. Yeni hareket veya replik yok.|Hold the final pose naturally. No new action or dialogue.'),endOf=b=>label('Bitiş|End state',b.finish),local=b=>label('Ses|Sound',b.fx);
+const timed=b=>join([b.range,b.c,b.act,local(b),endOf(b)],' · ');
+let parts;
+switch(m){
+case 0:parts=[T('Genel bakış|Overview')+' · '+title+' · '+(v.cast||v.place||a.length+T(' plan| shots')),ref,join([v.cast?place:'',props,lock,audio]),seq(b=>join([b.n+' / '+b.range,b.act,b.c,local(b),endOf(b)],' — ')),close];break;
+case 4:parts=[ref,setting,title,seq(b=>'['+b.range+'] '+join([b.c,b.act,endOf(b),local(b)],' / ')),close,audio];break;
+case 5:parts=[v.cast,seq(b=>join([b.range+' — '+b.act,endOf(b),label('Kamera|Camera',b.c),local(b)],' · ')),join([place,props,ref,lock]),audio,close,title];break;
+case 6:parts=[ref,setting,title,seq((b,i)=>join([b.range+' '+(i?T('Ardından|Then'):T('Başlangıç|Start')),i&&label('Önceki durum|Carry over',beats[i-1].finish),b.act,b.c,local(b),endOf(b)],' / ')),close,audio];break;
+case 7:parts=[label('Referans görevleri|Asset roles',v.ref),label('Genel ayarlar|Overall settings',join([title,setting])),label('Olay dizisi|Sequence of events',join([seq(timed),close])),label('Ses tasarımı|Audio direction',audio)];break;
+case 8:parts=[title, label('İlk kare|Opening frame',v.ref),setting,seq((b,i)=>join([b.range,i?T('Önceki hareketin sonucundan devam et.|Continue from the previous physical result.'):T('Başlangıç konumlarını göster.|Establish starting positions.'),b.act,b.c,local(b),b.finish&&'→ '+b.finish],' ')),label('Son kare|Last frame',beats.at(-1)?.finish),close,audio];break;
+case 9:parts=[title,join([v.place,v.cast,v.props,v.ref],' · '),seq(b=>join([b.range,b.c,b.act,b.fx,b.finish],' — ')),v.dialog?v.dialog.split('\n').map(x=>x.replace(/^([^:]+):\s*([^“"”]+)$/,'$1 — “$2”')).join('\n'):voice,sound,close];break;
+case 10:parts=[ref,setting,seq((b,i)=>join([i?T('Kesme zamanı |Cut at ')+stamp(i)+'s':title,label('Çekim|Capture',b.c),label('Görüntü|Picture',b.act),label('Eşzamanlı ses|Sync sound',b.fx||v.sound),endOf(b)])),voice,beats.every(b=>b.fx)&&line('sound'),$('music').checked?T('Hafif fon müziği.|Subtle score.'):T('Müzik yok.|No music.'),close];break;
+default:parts=[title,ref,setting,seq(b=>m===2?b.n+' — '+timed(b):m===3?join([b.act,b.c,b.fx,b.finish],' / '):timed(b)),audio,close]
+}
+parts.push(line('neg'));
+if(Number.isInteger(profile))return options.model[m]+' / '+title+'\n'+(warn?'⚠ '+warn+'\n':'')+join(parts,'\n\n');
+let out=invalid||!a.length?'':parts.filter(Boolean).join('\n\n');$('result').textContent=out||T('Geçerli süre ve sahne akışı gir.|Enter a valid duration and scene.');$('count').textContent=out.length+T(' karakter| characters');$('status').textContent='';for(let id of ['copy','txt','json','bundle'])$(id).disabled=!out;return out}
+function reset(sample){
+let values={action:'Demirci çekicini kaldırır ve kızgın demire vurur. :: Yandan takip :: Metal çınlaması :: Çekiç örse dayanır.\nKıvılcımlar sönerken dağdaki ince yarıktan gün ışığı sızar.|The smith raises his hammer and strikes the glowing iron. :: Side tracking :: Metallic clang :: The hammer rests on the anvil.\nAs the sparks fade, daylight slips through a narrow crack in the mountain.',cast:'Kır saçlı demirci, deri önlük.|Grey-haired smith in a leather apron.',place:'Demir dağın eteği, bakır tonlarında şafak.|Foot of the iron mountain at copper dawn.',props:'Çekiç sağ elde, örs solda.|Hammer in right hand, anvil on the left.',sound:'Körük, metal yankısı ve rüzgâr.|Bellows, ringing metal and wind.',neg:'Yazı, filigran, yüz değişimi, fazladan parmaklar|Text, watermark, face drift, extra fingers'};
+for(let k in labels){if(options[k])$(k).value='0';else if(k==='music')$(k).checked=false;else $(k).value=k==='time'?10:k==='rest'?1:sample&&values[k]?T(values[k]):''}render()}
+$('lang').onclick=()=>{en=!en;translate()};
+for(let id of ['demo','clear'])$(id).onclick=()=>{if(![...document.querySelectorAll('textarea')].some(x=>x.value)||confirm(T('Mevcut sahne değiştirilsin mi?|Replace the current scene?')))reset(id==='demo')};
+document.querySelector('article').oninput=render;
+$('copy').onclick=async()=>{let out=render();try{await navigator.clipboard.writeText(out);$('status').textContent=T('Kopyalandı.|Copied.')}catch{let sel=getSelection();sel.selectAllChildren($('result'));$('status').textContent=T('Metin seçildi. Kopyala komutunu kullan.|Text selected. Use Copy.')}};
+for(let ext of ['txt','json','bundle'])$(ext).onclick=()=>{let out=render(),data=Object.fromEntries(Object.keys(labels).map(k=>[k,options[k]?$(k).selectedOptions[0].text:k==='music'?$(k).checked:$(k).type==='number'?+$(k).value:$(k).value]));let link=document.createElement('a');link.download=ext==='bundle'?'gokturk-8-models.txt':'gokturk-prompt.'+ext;link.href=URL.createObjectURL(new Blob([ext==='bundle'?primary.map(i=>render(i)).join('\n\n━━━━━━━━━━━━━━━━━━━━\n\n'):ext==='txt'?out:JSON.stringify({...data,prompt:out},null,2)],{type:ext!=='json'?'text/plain;charset=utf-8':'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)};
+reset(true);translate()
+</script></html>
